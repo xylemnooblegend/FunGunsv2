@@ -60,10 +60,10 @@ public class ExoBolt extends ThrowableItemProjectile {
             float falloff = Math.max(0.4F, 1.0F - distanceTo(target) / 5.0F);
             target.hurt(damageSources().thrown(this, getOwner()), damage * falloff);
         }
-        server.sendParticles(ParticleTypes.FLASH, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-        server.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 45, 0.2, 0.2, 0.2, 0.2);
-        server.sendParticles(GREEN, getX(), getY(), getZ(), 90, 0.9, 0.9, 0.9, 0);
-        server.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 14, 0.4, 0.4, 0.4, 0.05);
+        ExoBurst burst = new ExoBurst(FunGuns.EXO_BURST.get(), server);
+        burst.setPos(position());
+        server.addFreshEntity(burst);
+        server.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 20, 0.2, 0.2, 0.2, 0.2);
         server.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.6F, 1.6F);
         discard();
     }

@@ -16,8 +16,8 @@ public class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(FunGuns.RED_BALL_ENTITY.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(FunGuns.EXO_BOLT.get(),
-                context -> new ThrownItemRenderer<>(context, 1.8F, true));
+        event.registerEntityRenderer(FunGuns.EXO_BOLT.get(), ExoBoltRenderer::new);
+        event.registerEntityRenderer(FunGuns.EXO_BURST.get(), ExoBurstRenderer::new);
         event.registerEntityRenderer(FunGuns.LASER_BEAM.get(), LaserBeamRenderer::new);
         event.registerEntityRenderer(FunGuns.LIGHTNING_BALL.get(),
                 context -> new ThrownItemRenderer<>(context, 2.5F, true));

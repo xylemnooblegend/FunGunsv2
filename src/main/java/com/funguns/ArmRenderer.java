@@ -26,6 +26,7 @@ public class ArmRenderer {
 
     static void tiltExogun(PoseStack pose, float side, float progress) {
         float t = Math.max(0.0F, Math.min(1.0F, Math.min(progress, 1.0F - progress) / 0.18F));
+        t = t * t * (3.0F - 2.0F * t);
         pose.translate(side * 0.45, -0.5, -0.85);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(side * 22.0F * t));
         pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(side * 18.0F * t));

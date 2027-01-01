@@ -89,13 +89,7 @@ public class GunItem extends Item {
         stack.getOrCreateTag().putInt("Ammo", left - 1);
         player.displayClientMessage(Component.literal("Ammo " + (left - 1) + "/" + type.mag), true);
         if (type == GunType.FLAME) flame(server, player);
-        else if (type == GunType.EXOGUN) {
-            ExoBolt bolt = new ExoBolt(level, player);
-            bolt.setDamage(type.damage);
-            bolt.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 2.2F, 0.2F);
-            server.addFreshEntity(bolt);
-            sound(level, player, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.8F, 1.7F);
-        }
+        else if (type == GunType.EXOGUN) exoShot(server, player);
         else shoot(server, player);
     }
 
@@ -161,6 +155,37 @@ public class GunItem extends Item {
             Vec3 p = start.add(look.scale(i));
             level.sendParticles(trail, p.x, p.y - 0.15, p.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    // instant shot: no travelling projectile, the blast appears where it lands
+    private void exoShot(ServerLevel level, Player player) {
+        sound(level, player, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 0.8F, 1.7F);
+        Vec3 start = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+        Vec3 end = start.add(look.scale(type.range));
+        HitResult wall = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        if (wall.getType() != HitResult.Type.MISS) end = wall.getLocation();
+
+        AABB box = player.getBoundingBox().expandTowards(look.scale(type.range)).inflate(1.0);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, start, end, box,
+                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator());
+        if (hit == null && wall.getType() == HitResult.Type.MISS) return;
+        Vec3 point = hit != null ? hit.getLocation() : end;
+        // pulled back a little so the blast is not buried inside the wall
+        Vec3 centre = point.subtract(look.scale(0.4));
+
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(3.0))) {
+            if (target == player) continue;
+            if (target instanceof Player other && !player.canHarmPlayer(other)) continue;
+            float distance = (float) Math.sqrt(target.getBoundingBox().distanceToSqr(point));
+            if (distance > 3.0F) continue;
+            target.invulnerableTime = 0;
+            target.hurt(level.damageSources().playerAttack(player), type.damage * Math.max(0.4F, 1.0F - distance / 4.0F));
+        }
+        ExoBurst burst = new ExoBurst(FunGuns.EXO_BURST.get(), level);
+        burst.setPos(centre);
+        level.addFreshEntity(burst);
+        level.playSound(null, point.x, point.y, point.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.6F, 1.6F);
     }
 
     @Override
