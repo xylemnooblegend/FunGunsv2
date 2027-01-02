@@ -56,6 +56,9 @@ public class FunGuns {
             () -> EntityType.Builder.<ExoBurst>of(ExoBurst::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20).noSave().build("exo_burst"));
 
+    public static final RegistryObject<Item> SCAR_MAG = ITEMS.register("scar_mag", () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> AK_MAG = ITEMS.register("ak_mag", () -> new Item(new Item.Properties()));
+
     private static RegistryObject<Item> gun(String name, GunType type) {
         return ITEMS.register(name, () -> new GunItem(type, new Item.Properties().stacksTo(1)));
     }
